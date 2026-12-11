@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -15,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,6 +31,7 @@ import babymonitor.appcommon.generated.resources.app_title_client_home
 import babymonitor.appcommon.generated.resources.app_title_client_home_name
 import babymonitor.appcommon.generated.resources.camera_selection_server_type_relay
 import babymonitor.appcommon.generated.resources.client_disconnect
+import babymonitor.appcommon.generated.resources.client_keep_screen_awake
 import babymonitor.appcommon.generated.resources.client_reconnecting
 import org.jetbrains.compose.resources.stringResource
 import org.vpilo.babymonitor.camera.presentation.composables.PanningVideoFeed
@@ -48,6 +53,8 @@ import org.vpilo.babymonitor.presentation.composables.Tooltip
 import org.vpilo.babymonitor.presentation.composables.rememberIsVideoFeedActive
 import org.vpilo.babymonitor.presentation.preview.makePreviewServer
 import org.vpilo.babymonitor.presentation.preview.makePreviewVideoStream
+import org.vpilo.babymonitor.settings.model.Platform
+import org.vpilo.babymonitor.settings.model.getCurrentPlatform
 
 @Composable
 fun ClientHomeScreen(
@@ -58,6 +65,10 @@ fun ClientHomeScreen(
 ) {
     val state by viewModel.stateFlow.collectAsStateWithLifecycle()
     val videoStream by viewModel.videoStreamFlow.collectAsState(initial = null)
+    val isAndroid = getCurrentPlatform() == Platform.Android
+    var keepScreenAwake by rememberSaveable { mutableStateOf(false) }
+    val canKeepScreenAwake = state.connectionState is ConnectionState.Connected && state.isVideoPlaying
+    KeepViewerScreenAwake(keepScreenAwake && canKeepScreenAwake)
 
     LaunchedEffect(viewModel.effectsFlow) {
         viewModel.effectsFlow.collect { effect ->
@@ -108,16 +119,26 @@ fun ClientHomeScreen(
             )
         },
     ) {
-        ClientHomeScreenContent(
-            modifier = Modifier.fillMaxSize(),
-            videoStream = videoStream,
-            captureMode = state.captureMode,
-            batteryLevel = state.batteryLevel,
-            signalQuality = state.signalQuality,
-            connectionState = state.connectionState,
-            onDisconnected = { viewModel.send(ClientHomeScreenAction.Disconnect) },
-            isRemoteServer = isRemoteServer,
-        )
+        Box(Modifier.fillMaxSize()) {
+            ClientHomeScreenContent(
+                modifier = Modifier.fillMaxSize(),
+                videoStream = videoStream,
+                captureMode = state.captureMode,
+                batteryLevel = state.batteryLevel,
+                signalQuality = state.signalQuality,
+                connectionState = state.connectionState,
+                onDisconnected = { viewModel.send(ClientHomeScreenAction.Disconnect) },
+                isRemoteServer = isRemoteServer,
+            )
+            if (isAndroid && canKeepScreenAwake) {
+                FilterChip(
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(Theme.Paddings.Small),
+                    selected = keepScreenAwake,
+                    onClick = { keepScreenAwake = !keepScreenAwake },
+                    label = { Text(stringResource(Res.string.client_keep_screen_awake)) },
+                )
+            }
+        }
     }
 }
 

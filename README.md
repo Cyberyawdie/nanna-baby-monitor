@@ -109,6 +109,8 @@ Paired cameras appear in the list on the watching device, on the local network o
 start streaming. The recording device shows its own viewfinder at all times, but only encodes and sends anything while somebody is
 watching. It is best to turn the screen off on the recording device to save battery; the app will keep running in the background.
 
+On Android, tap **Keep screen on** while watching live video to prevent the display from timing out. Tap it again, turn off video, or leave the viewer to restore normal screen timeout. The camera device is unaffected.
+
 Audio and video can each be muted from either side, and the video feed can be dragged around to see all of it on a screen with a different
 shape. Note that if you mute or blind the recording device, watchers will not be able to unmute or unblind it.
 

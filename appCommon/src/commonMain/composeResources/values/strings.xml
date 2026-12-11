@@ -60,6 +60,7 @@
     <string name="client_pause_audio">Stop listening</string>
     <string name="client_pause_video">Stop showing the camera</string>
     <string name="client_disconnect">Disconnect</string>
+    <string name="client_keep_screen_awake">Keep screen on</string>
     <string name="client_reconnecting">Disconnected. Reconnecting…</string>
 
     <string name="app_title_server_pairing">Pair a device to %1$s</string>
